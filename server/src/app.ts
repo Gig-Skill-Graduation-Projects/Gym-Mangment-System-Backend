@@ -10,7 +10,14 @@ import { authRouter } from './modules/auth/auth.routes';
 export const app = express();
 
 app.use(helmet());
-app.use(cors({ origin: env.CLIENT_ORIGIN.split(','), credentials: true }));
+app.use(
+  cors({
+    origin: env.CLIENT_ORIGIN.split(',')
+      .map((origin) => origin.trim())
+      .filter(Boolean),
+    credentials: true,
+  }),
+);
 app.use(express.json({ limit: '1mb' }));
 app.use(cookieParser());
 if (env.NODE_ENV !== 'test') app.use(morgan('dev'));

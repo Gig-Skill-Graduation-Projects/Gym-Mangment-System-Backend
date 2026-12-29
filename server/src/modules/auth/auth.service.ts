@@ -4,7 +4,8 @@ import { AppError } from '../../utils/AppError';
 import { comparePassword, hashPassword } from '../../utils/password';
 import { signAccessToken, signRefreshToken, verifyRefreshToken } from '../../utils/tokens';
 
-const dummyHash = hashPassword('unused-password');
+let dummyHashPromise: Promise<string> | null = null;
+const getDummyHash = () => (dummyHashPromise ??= hashPassword('unused-password'));
 
 const toPublicUser = (u: User) => ({
   id: u.id,
@@ -22,7 +23,7 @@ const issueSession = (u: User) => ({
 
 export async function login(email: string, password: string) {
   const user = await prisma.user.findUnique({ where: { email } });
-  const valid = await comparePassword(password, user?.passwordHash ?? (await dummyHash));
+  const valid = await comparePassword(password, user?.passwordHash ?? (await getDummyHash()));
   if (!user || !valid) throw new AppError(401, 'INVALID_CREDENTIALS', 'The email or password is incorrect.');
   if (!user.isActive) throw new AppError(403, 'ACCOUNT_INACTIVE', 'Account is not active.');
   return issueSession(user);
