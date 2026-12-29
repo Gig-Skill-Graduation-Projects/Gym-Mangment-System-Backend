@@ -42,7 +42,7 @@ cp server/.env.example server/.env
 | `NODE_ENV`               | `development`                                                             |
 | `PORT`                   | `4000`                                                                    |
 | `CLIENT_ORIGIN`          | Frontend URL, `http://localhost:5173` (comma-separated for more than one) |
-| `DATABASE_URL`           | `postgresql://USER:PASSWORD@localhost:5432/gms_dev?schema=public`         |
+| `DATABASE_URL`           | `postgresql://USER:PASSWORD@localhost:5432/forma_dev?schema=public`       |
 | `JWT_ACCESS_SECRET`      | Random string, 32 characters or more                                      |
 | `JWT_REFRESH_SECRET`     | A different random string, 32 characters or more                          |
 | `JWT_ACCESS_EXPIRES_IN`  | `15m`                                                                     |
@@ -64,10 +64,25 @@ Special characters in the database password must be URL-encoded (`@` becomes `%4
 ```bash
 cd server
 npx prisma migrate dev
-npx tsx prisma/create_admin.ts
+npm run db:seed
 ```
 
-The script creates a **local test admin**: `admin@ironcore.local` / `Admin@123`.
+`npm run db:seed` (also available via `npx prisma db seed` or from the repo root) is **idempotent** and safe to re-run without creating duplicates.
+
+#### Demo Credentials
+
+| Role           | Email                        | Password        | Notes / Scenario                                  |
+| -------------- | ---------------------------- | --------------- | ------------------------------------------------- |
+| `ADMIN`        | `admin@forma.local`          | `Admin@123`     | Full system access                                |
+| `RECEPTIONIST` | `reception@forma.local`      | `Reception@123` | Front-desk operations (revenue masked)            |
+| `TRAINER`      | `trainer.sara@forma.local`   | `Trainer@123`   | HIIT & Cardio                                     |
+| `TRAINER`      | `trainer.karim@forma.local`  | `Trainer@123`   | Strength & Conditioning                           |
+| `MEMBER`       | `member.active@forma.local`  | `Member@123`    | Active `Quarterly Pro` + check-ins                |
+| `MEMBER`       | `member.expiring@forma.local`| `Member@123`    | Active `Monthly Plus` expiring in 4 days          |
+| `MEMBER`       | `member.basic@forma.local`   | `Member@123`    | Active `Monthly Basic` (no classes)               |
+| `MEMBER`       | `member.frozen@forma.local`  | `Member@123`    | Currently `FROZEN` `Quarterly Pro`                |
+| `MEMBER`       | `member.expired@forma.local` | `Member@123`    | `EXPIRED` 5 days ago                              |
+| `MEMBER`       | `member.new@forma.local`     | `Temp@1234`     | New member (`mustChangePassword: true`)           |
 
 ### 4. Run
 
@@ -85,13 +100,14 @@ Health check: <http://localhost:4000/api/v1/health>
 | `npm run build`      | Type-check and compile to `dist/` |
 | `npm test`           | Run tests                         |
 | `npm run db:migrate` | Create and apply migrations       |
+| `npm run db:seed`    | Run idempotent database seed      |
 | `npm run db:studio`  | Browse the database               |
 
 ## Project structure
 
 ```text
 server/
-├── prisma/          # schema, migrations, test-admin script
+├── prisma/          # schema, migrations, idempotent seed script
 ├── src/
 │   ├── config/      # environment and Prisma client
 │   ├── middlewares/
